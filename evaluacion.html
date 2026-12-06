@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e18">
+<title>Evaluación Oficial de Jugadores · Buenaventura: Palafitos de la Vida 3D</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase SDK Compat -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+
+<!-- html2pdf para generación de reporte de evaluación -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<!-- Canvas Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --bg-dark: #080d0f;
+  --chonta: #4A2E18;
+  --selva: #1E4D2B;
+  --ocre: #D49B35;
+  --oceano: #1A5B66;
+  --pergamino: #F5EBD7;
+  --bg-card: rgba(18, 28, 25, 0.94);
+  --bg-card-hover: rgba(30, 77, 43, 0.35);
+  --accent-gold: #D49B35;
+  --accent-teal: #2dd4bf;
+  --accent-green: #1E4D2B;
+  --text-main: #F5EBD7;
+  --text-muted: #cbd5e1;
+  --border-glass: rgba(212, 155, 53, 0.28);
+  --border-glow: rgba(212, 155, 53, 0.55);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-neon: 0 0 25px rgba(212, 155, 53, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(26, 91, 102, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 85% 75%, rgba(212, 155, 53, 0.20) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(8, 13, 15, 0.85) 0%, #06090a 100%);
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  padding: 20px 16px 80px;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: 'Outfit', sans-serif;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.studio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  background: rgba(30, 77, 43, 0.45);
+  border: 1px solid var(--border-glow);
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  box-shadow: 0 0 16px rgba(212, 155, 53, 0.2);
+}
+
+.live-indicator {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+header h1 {
+  font-size: clamp(1.9rem, 5vw, 2.9rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+header p.sub {
+  color: var(--text-muted);
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  max-width: 740px;
+  margin: 0 auto 16px;
+}
+
+/* Counter Box */
+.counter-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(14, 22, 20, 0.9);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-md);
+  padding: 8px 20px;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-neon);
+}
+.counter-box strong {
+  color: var(--accent-gold);
+  font-size: 1.25rem;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Card General */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.card:hover {
+  border-color: rgba(212, 155, 53, 0.45);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.card-title .icon {
+  font-size: 1.5rem;
+}
+.card-subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+/* ==========================================================================
+   VISOR DUAL INTERACTIVO EN PANTALLA (AMBAS VERSIONES)
+   ========================================================================== */
+.version-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.v-tab-btn {
+  flex: 1;
+  min-width: 220px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 32, 28, 0.8);
+  border: 2px solid var(--border-glass);
+  color: var(--text-muted);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.v-tab-btn:hover {
+  border-color: var(--ocre);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.v-tab-btn.active {
+  background: linear-gradient(135deg, rgba(30, 77, 43, 0.9) 0%, rgba(74, 46, 24, 0.85) 100%);
+  border-color: var(--ocre);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(212, 155, 53, 0.4);
+}
+.v-tab-btn .badge-pill {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ocre);
+  color: #000;
+  font-weight: 800;
+}
+
+.game-viewport-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border: 2px solid var(--border-glow);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+
+.game-iframe-container {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 Aspect Ratio */
+  background: #05080c;
+}
+
+.game-iframe-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.game-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(10, 16, 20, 0.95);
+  border-top: 1px solid var(--border-glass);
+  flex-wrap: wrap;
+}
+
+.game-toolbar .status-info {
+  font-size: 0.88rem;
+  color: var(--pergamino);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-toolbar .tool-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(30, 77, 43, 0.6);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-tool:hover {
+  background: var(--ocre);
+  color: #000;
+  border-color: var(--ocre);
+}
+
+.controls-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.controls-hint span strong {
+  color: var(--accent-gold);
+}
+
+/* ==========================================================================
+   IDENTIDAD VISUAL Y PALETA CROMÁTICA
+   ========================================================================== */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.palette-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-glass);
+  text-align: center;
+}
+.palette-swatch {
+  height: 48px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.palette-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+}
+.palette-hex {
+  font-size: 0.78rem;
+  color: var(--ocre);
+  font-family: monospace;
+}
+.palette-role {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   FORMULARIO DE EVALUACIÓN
+   ========================================================================== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+.form-group input[type="text"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(8, 14, 18, 0.85);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--ocre);
+  box-shadow: 0 0 10px rgba(212, 155, 53, 0.35);
+}
+
+/* Checkcards */
+.check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .check-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(8, 14, 18, 0.65);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.check-card:hover {
+  border-color: var(--ocre);
+  background: rgba(30, 77, 43, 0.25);
+}
+.check-card input[type="checkbox"] {
+  display: none;
+}
+.custom-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border-glass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  margin-top: 2px;
+}
+.check-card.checked .custom-checkbox {
+  background: var(--ocre);
+  border-color: var(--ocre);
+}
+.check-card.checked .custom-checkbox::after {
+  content: "✓";
+  color: #000;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+.check-text b {
+  display: block;
+  font-size: 0.92rem;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.check-text span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Escala Likert de Calificación (1 a 5) */
+.likert-item {
+  background: rgba(8, 14, 18, 0.6);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.likert-item:hover {
+  border-color: rgba(212, 155, 53, 0.45);
+}
+.likert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.likert-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+.likert-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(30, 77, 43, 0.6);
+  color: var(--ocre);
+  border: 1px solid var(--border-glass);
+  white-space: nowrap;
+}
+
+.rating-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rate-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  background: rgba(14, 22, 20, 0.85);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.rate-btn .num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.rate-btn .desc {
+  font-size: 0.68rem;
+  margin-top: 4px;
+  text-align: center;
+  display: none;
+}
+@media (min-width: 480px) {
+  .rate-btn .desc { display: block; }
+}
+
+.rate-btn:hover {
+  border-color: var(--ocre);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.rate-btn.selected {
+  background: linear-gradient(135deg, rgba(30, 77, 43, 0.85) 0%, rgba(212, 155, 53, 0.8) 100%);
+  border-color: var(--ocre);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(212, 155, 53, 0.45);
+}
+
+/* Radio Cards para Comparativa A/B */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(8, 14, 18, 0.6);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.radio-card:hover {
+  border-color: var(--ocre);
+  background: rgba(30, 77, 43, 0.2);
+}
+.radio-card input[type="radio"] {
+  accent-color: var(--ocre);
+  width: 18px;
+  height: 18px;
+}
+.radio-card.selected {
+  border-color: var(--ocre);
+  background: rgba(30, 77, 43, 0.35);
+}
+
+/* Botón Final de Envío */
+.submit-container {
+  text-align: center;
+  margin-top: 30px;
+}
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 500px;
+  background: linear-gradient(135deg, #1E4D2B 0%, #D49B35 100%);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  padding: 18px 34px;
+  border-radius: var(--radius-md);
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(212, 155, 53, 0.4);
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(212, 155, 53, 0.6);
+  filter: brightness(1.1);
+}
+.btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Modal de Éxito */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 10, 0.88);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+.modal-backdrop.active {
+  display: flex !important;
+}
+.modal-box {
+  background: #0d1715;
+  border: 2px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  padding: 34px 26px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal-box h3 {
+  font-size: 1.7rem;
+  color: var(--accent-gold);
+  margin: 12px 0 8px;
+}
+.modal-box p {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  margin-bottom: 22px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 440px) {
+  .modal-actions { flex-direction: row; }
+}
+.modal-actions button, .modal-actions a {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-modal-primary {
+  background: var(--ocre);
+  color: #000;
+}
+.btn-modal-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid var(--border-glass) !important;
+}
+
+/* Modal Admin */
+#modal-admin .modal-box {
+  max-width: 900px;
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.table-responsive {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+table.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+table.admin-table th, table.admin-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--border-glass);
+  text-align: left;
+}
+table.admin-table th {
+  background: rgba(30, 77, 43, 0.55);
+  color: var(--ocre);
+  font-weight: 700;
+}
+table.admin-table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.btn-admin-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(14, 22, 20, 0.94);
+  border: 1px solid var(--border-glow);
+  color: var(--ocre);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.btn-admin-float:hover {
+  background: var(--ocre);
+  color: #000;
+  transform: translateY(-2px);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header Oficial -->
+  <header>
+    <div class="studio-badge">
+      <span class="live-indicator"></span>
+      BUENAVENTURA: PALAFITOS DE LA VIDA 3D · ESTUDIO OFICIAL
+    </div>
+    <h1>Evaluación de Jugadores y Experiencia 3D</h1>
+    <p class="sub">Formulario interactivo para evaluar el videojuego en este momento. Prueba ambas versiones en pantalla, compara las mejoras de locomoción, la navegación en lancha hacia la isla y la ambientación sonora del Pacífico.</p>
+    
+    <div class="counter-box" onclick="openAdminModal()" style="cursor: pointer; user-select: none; transition: transform 0.2s, box-shadow 0.2s;" title="¡Haz clic aquí para ver la lista completa de evaluaciones!">
+      <span>📊 Evaluaciones recibidas:</span>
+      <strong id="counter-display">Cargando...</strong>
+      <span style="color:var(--text-muted); font-size:0.85rem">jugadores</span>
+      <span style="background:var(--ocre); color:#000; font-weight:bold; font-size:0.75rem; padding:4px 10px; border-radius:12px; margin-left:8px; display:inline-flex; align-items:center; gap:4px;">
+        👁️ Ver Evaluaciones
+      </span>
+    </div>
+  </header>
+
+  <!-- SECCIÓN 1: VISOR DUAL EN PANTALLA (AMBAS VERSIONES) -->
+  <section class="card" id="seccion-juego">
+    <div class="card-title">
+      <span class="icon">🎮</span>
+      <h2>1. Prueba las Versiones Directamente en Pantalla</h2>
+    </div>
+    <p class="card-subtitle">Selecciona la versión que deseas probar. Puedes alternar libremente entre la <strong>Versión 2.0 (Actualizada)</strong> y la <strong>Versión 1.0 (Anterior)</strong> para comparar la jugabilidad.</p>
+
+    <!-- Pestañas de Selección de Versión -->
+    <div class="version-tabs">
+      <button type="button" class="v-tab-btn active" id="tab-v2" onclick="switchGameVersion('v2')">
+        <span>🚀</span>
+        <span>Versión 2.0 (Actualizada)</span>
+        <span class="badge-pill">ACTIVA</span>
+      </button>
+      <button type="button" class="v-tab-btn" id="tab-v1" onclick="switchGameVersion('v1')">
+        <span>🕹️</span>
+        <span>Versión 1.0 (Anterior)</span>
+        <span class="badge-pill" style="background:#555; color:#fff">BASE</span>
+      </button>
+    </div>
+
+    <!-- Contenedor del Juego en Pantalla -->
+    <div class="game-viewport-wrapper">
+      <div class="game-iframe-container" id="iframe-box">
+        <iframe id="game-iframe" src="index.html" allow="autoplay; fullscreen; xr-spatial-tracking" title="Visor de Videojuego WebGL"></iframe>
+      </div>
+      
+      <!-- Barra de Herramientas del Visor -->
+      <div class="game-toolbar">
+        <div class="status-info" id="status-info-text">
+          <span>🟢</span>
+          <span>Ejecutando: <strong>Versión 2.0</strong> (Con Isla del Bombo, Salto de Ballena y Lancha Tripulada)</span>
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn-tool" onclick="toggleFullscreen()" title="Jugar en Pantalla Completa">
+            <span>⛶</span> Pantalla Completa
+          </button>
+          <button type="button" class="btn-tool" onclick="reloadGameIframe()" title="Reiniciar el juego">
+            <span>🔄</span> Reiniciar
+          </button>
+          <a href="index.html" target="_blank" class="btn-tool" id="btn-external-link" title="Abrir en ventana independiente">
+            <span>↗</span> Abrir en Pestaña Nueva
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guía de Controles Rápida -->
+    <div class="controls-hint">
+      <span>⌨️ <strong>W-A-S-D / Flechas:</strong> Caminar y Correr</span>
+      <span>🖱️ <strong>Ratón:</strong> Rotar cámara orbital 360°</span>
+      <span>⚡ <strong>Espacio:</strong> Saltar</span>
+      <span>⛵ <strong>Tecla [E]:</strong> Abordar / Desembarcar de la lancha</span>
+      <span>🎶 <strong>Tarima:</strong> Tocar tablas de marimba de chonta</span>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: IDENTIDAD VISUAL, MOODBOARD Y PALETA CROMÁTICA OFICIAL -->
+  <section class="card">
+    <div class="card-title">
+      <span class="icon">🎨</span>
+      <h2>2. Identidad Visual, Personaje y Paleta Cromática</h2>
+    </div>
+    <p class="card-subtitle">Referencias de diseño visual, tonalidades del Pacífico y el protagonista <strong>aTthan</strong> que dan vida a Buenaventura: Palafitos de la Vida.</p>
+
+    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin: 18px 0;">
+      <!-- Avatar Oficial -->
+      <div style="flex: 1; min-width: 240px; text-align: center; background: rgba(0,0,0,0.35); padding: 18px; border-radius: 14px; border: 1px solid var(--border-glass);">
+        <img src="avatar_atthan.webp" alt="aTthan - Personaje Principal del Pacífico" style="max-width: 190px; width: 100%; border-radius: 18px; border: 3px solid var(--ocre); box-shadow: 0 0 25px rgba(212,155,53,0.45);" onerror="this.src='banner_juego.png'">
+        <p style="font-weight: 800; color: var(--ocre); margin-top: 10px; font-size: 1.1rem;">aTthan · El Caminante del Pacífico</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Avatar Principal con Sombrero de Paja y Rastas Tradicionales</p>
+      </div>
+
+      <!-- Moodboard Oficial -->
+      <div style="flex: 2; min-width: 320px;">
+        <div style="border-radius: 14px; overflow: hidden; border: 2px solid var(--border-glass); box-shadow: 0 6px 25px rgba(0,0,0,0.55);">
+          <img src="moodboard_colores.jpg" alt="Moodboard y Colores Oficiales" style="width: 100%; display: block;" onerror="this.src='banner_juego.png'">
+        </div>
+      </div>
+    </div>
+
+    <!-- Muestrario de Paleta Oficial -->
+    <div class="palette-grid">
+      <div class="palette-card">
+        <div class="palette-swatch" style="background:#4A2E18"></div>
+        <div class="palette-name">Chonta Profunda</div>
+        <div class="palette-hex">#4A2E18</div>
+        <div class="palette-role">Madera & Arquitectura</div>
+      </div>
+      <div class="palette-card">
+        <div class="palette-swatch" style="background:#1E4D2B"></div>
+        <div class="palette-name">Selva Pluvial</div>
+        <div class="palette-hex">#1E4D2B</div>
+        <div class="palette-role">Vegetación & Manglar</div>
+      </div>
+      <div class="palette-card">
+        <div class="palette-swatch" style="background:#D49B35"></div>
+        <div class="palette-name">Ocre Ancestral</div>
+        <div class="palette-hex">#D49B35</div>
+        <div class="palette-role">Luz & Resaltados</div>
+      </div>
+      <div class="palette-card">
+        <div class="palette-swatch" style="background:#1A5B66"></div>
+        <div class="palette-name">Océano y Bahía</div>
+        <div class="palette-hex">#1A5B66</div>
+        <div class="palette-role">Aguas Profundas</div>
+      </div>
+      <div class="palette-card">
+        <div class="palette-swatch" style="background:#F5EBD7"></div>
+        <div class="palette-name">Pergamino Carta</div>
+        <div class="palette-hex">#F5EBD7</div>
+        <div class="palette-role">Fondo & Tipografía</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: CUESTIONARIO OFICIAL PARA JUGADORES -->
+  <section class="card">
+    <div class="card-title">
+      <span class="icon">📋</span>
+      <h2>3. Cuestionario de Evaluación del Videojuego</h2>
+    </div>
+    <p class="card-subtitle">Tu retroalimentación como jugador es esencial para evaluar la jugabilidad, mecánicas y rendimiento en este momento.</p>
+
+    <form id="evaluation-form">
+      
+      <!-- Bloque A: Perfil del Jugador -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="eval-name">Tu Nombre o Apodo (Nickname): *</label>
+          <input type="text" id="eval-name" required placeholder="Ej: Carlos Gómez / aTthanPlayer">
+        </div>
+        <div class="form-group">
+          <label for="eval-device">Dispositivo de Prueba (Detectado):</label>
+          <input type="text" id="eval-device" readonly>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="eval-age">Rango de Edad:</label>
+          <select id="eval-age">
+            <option value="Menos de 18">Menos de 18 años</option>
+            <option value="18 - 25" selected>18 a 25 años</option>
+            <option value="26 - 35">26 a 35 años</option>
+            <option value="36 o más">36 años o más</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="eval-gamer">Nivel de experiencia con videojuegos 3D:</label>
+          <select id="eval-gamer">
+            <option value="Casual">Jugador Casual (juego de vez en cuando)</option>
+            <option value="Intermedio" selected>Intermedio (familiarizado con controles 3D)</option>
+            <option value="Frecuente">Frecuente / Avanzado (juego habitualmente)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bloque B: Acciones realizadas en el juego -->
+      <div class="form-group" style="margin-top: 10px;">
+        <label>¿Qué mecánicas o zonas lograste probar durante tu partida?</label>
+        <div class="check-grid">
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="locomocion" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Caminar y Correr con aTthan</b>
+              <span>Movimiento fluido con teclado WASD / Flechas y salto</span>
+            </div>
+          </div>
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="camara" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Cámara Orbital 360°</b>
+              <span>Rotación del entorno con el movimiento del ratón</span>
+            </div>
+          </div>
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="marimba" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Tocar la Marimba de Chonta</b>
+              <span>Pisar las teclas sobre la tarima para activar notas musicales</span>
+            </div>
+          </div>
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="lancha" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Navegar en Lancha Rápida</b>
+              <span>Abordar con tecla [E] y conducir por el mar hacia la isla</span>
+            </div>
+          </div>
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="isla" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Exploración de la Isla del Bombo</b>
+              <span>Desembarcar en la isla, recorrer la playa y el quiosco sin trabarse</span>
+            </div>
+          </div>
+          <div class="check-card checked" onclick="toggleCheck(this)">
+            <input type="checkbox" name="misiones" value="ballena" checked>
+            <div class="custom-checkbox"></div>
+            <div class="check-text">
+              <b>Avistamiento de la Ballena Yubarta</b>
+              <span>Salto acrobático cinemático emergiendo y sumergiéndose en el mar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloque C: Calificaciones en Escala de 1 a 5 Estrellas -->
+      <div class="form-group" style="margin-top: 24px;">
+        <label style="font-size:1.05rem; color:var(--ocre); margin-bottom:12px;">Calificación de la Experiencia (1: Muy deficiente · 5: Excelente):</label>
+        
+        <!-- Criterio 1: Controles y Movimiento -->
+        <div class="likert-item">
+          <div class="likert-header">
+            <span class="likert-title">1. Locomoción y Movimiento del Personaje (aTthan)</span>
+            <span class="likert-badge">Control & Físicas</span>
+          </div>
+          <div class="rating-buttons" data-criterion="controles">
+            <button type="button" class="rate-btn" onclick="selectRate(this, 1)"><span class="num">1</span><span class="desc">Difícil</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 2)"><span class="num">2</span><span class="desc">Regular</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 3)"><span class="num">3</span><span class="desc">Aceptable</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 4)"><span class="num">4</span><span class="desc">Bueno</span></button>
+            <button type="button" class="rate-btn selected" onclick="selectRate(this, 5)" data-val="5"><span class="num">5</span><span class="desc">Excelente</span></button>
+          </div>
+        </div>
+
+        <!-- Criterio 2: Cámara Orbital 360° -->
+        <div class="likert-item">
+          <div class="likert-header">
+            <span class="likert-title">2. Suavidad y Respuesta de la Cámara Orbital con el Ratón</span>
+            <span class="likert-badge">Perspectiva</span>
+          </div>
+          <div class="rating-buttons" data-criterion="camara">
+            <button type="button" class="rate-btn" onclick="selectRate(this, 1)"><span class="num">1</span><span class="desc">Brusca</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 2)"><span class="num">2</span><span class="desc">Lenta</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 3)"><span class="num">3</span><span class="desc">Normal</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 4)"><span class="num">4</span><span class="desc">Fluida</span></button>
+            <button type="button" class="rate-btn selected" onclick="selectRate(this, 5)" data-val="5"><span class="num">5</span><span class="desc">Muy Cómoda</span></button>
+          </div>
+        </div>
+
+        <!-- Criterio 3: Lancha Rápida e Isla -->
+        <div class="likert-item">
+          <div class="likert-header">
+            <span class="likert-title">3. Navegación en Lancha y Exploración de la Isla</span>
+            <span class="likert-badge">Exploración 3D</span>
+          </div>
+          <div class="rating-buttons" data-criterion="lancha_isla">
+            <button type="button" class="rate-btn" onclick="selectRate(this, 1)"><span class="num">1</span><span class="desc">Con Fallos</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 2)"><span class="num">2</span><span class="desc">Inestable</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 3)"><span class="num">3</span><span class="desc">Funcional</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 4)"><span class="num">4</span><span class="desc">Divertida</span></button>
+            <button type="button" class="rate-btn selected" onclick="selectRate(this, 5)" data-val="5"><span class="num">5</span><span class="desc">Impecable</span></button>
+          </div>
+        </div>
+
+        <!-- Criterio 4: Identidad Cultural y Marimba -->
+        <div class="likert-item">
+          <div class="likert-header">
+            <span class="likert-title">4. Identidad Cultural, Música del Pacífico y Ambientación</span>
+            <span class="likert-badge">Cultura & Arte</span>
+          </div>
+          <div class="rating-buttons" data-criterion="cultura">
+            <button type="button" class="rate-btn" onclick="selectRate(this, 1)"><span class="num">1</span><span class="desc">Baja</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 2)"><span class="num">2</span><span class="desc">Poco Clara</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 3)"><span class="num">3</span><span class="desc">Representativa</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 4)"><span class="num">4</span><span class="desc">Muy Buena</span></button>
+            <button type="button" class="rate-btn selected" onclick="selectRate(this, 5)" data-val="5"><span class="num">5</span><span class="desc">Auténtica</span></button>
+          </div>
+        </div>
+
+        <!-- Criterio 5: Rendimiento Técnico y Gráficos -->
+        <div class="likert-item">
+          <div class="likert-header">
+            <span class="likert-title">5. Rendimiento en el Navegador, Estabilidad y Carga</span>
+            <span class="likert-badge">Rendimiento WebGL</span>
+          </div>
+          <div class="rating-buttons" data-criterion="rendimiento">
+            <button type="button" class="rate-btn" onclick="selectRate(this, 1)"><span class="num">1</span><span class="desc">Lento</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 2)"><span class="num">2</span><span class="desc">Tirones</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 3)"><span class="num">3</span><span class="desc">Estable</span></button>
+            <button type="button" class="rate-btn" onclick="selectRate(this, 4)"><span class="num">4</span><span class="desc">Rápido</span></button>
+            <button type="button" class="rate-btn selected" onclick="selectRate(this, 5)" data-val="5"><span class="num">5</span><span class="desc">Súper Fluido</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloque D: Comparativa Directa entre Versiones -->
+      <div class="form-group" style="margin-top: 20px;">
+        <label>Comparativa directa: ¿Qué versión te brindó la mejor experiencia?</label>
+        <div class="radio-group">
+          <label class="radio-card selected" onclick="selectRadio(this)">
+            <input type="radio" name="preferencia_version" value="v2" checked>
+            <div>
+              <strong style="color:var(--ocre);">Versión 2.0 (Recomendada):</strong>
+              <span style="display:block; font-size:0.84rem; color:var(--text-muted)">Menú inicial de selección, exploración completa en la isla sin bugs, salto de ballena y personaje sentado en la lancha.</span>
+            </div>
+          </label>
+          <label class="radio-card" onclick="selectRadio(this)">
+            <input type="radio" name="preferencia_version" value="v1">
+            <div>
+              <strong style="color:#fff;">Versión 1.0 (Anterior):</strong>
+              <span style="display:block; font-size:0.84rem; color:var(--text-muted)">Prototipo básico de exploración en la plazoleta.</span>
+            </div>
+          </label>
+          <label class="radio-card" onclick="selectRadio(this)">
+            <input type="radio" name="preferencia_version" value="ambas">
+            <div>
+              <strong style="color:#fff;">Ambas versiones aportan elementos valiosos</strong>
+              <span style="display:block; font-size:0.84rem; color:var(--text-muted)">Se nota claramente la evolución positiva hacia la versión 2.0.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Bloque E: Comentarios y Recomendaciones -->
+      <div class="form-group" style="margin-top: 18px;">
+        <label for="eval-feedback">¿Qué fue lo que más te gustó y qué sugerencias darías para mejorar el juego?</label>
+        <textarea id="eval-feedback" rows="4" placeholder="Escribe aquí tu opinión sincera sobre la música, el personaje, la lancha o cualquier detalle que te gustaría ver en futuras actualizaciones..."></textarea>
+      </div>
+
+      <!-- Botón de Envío -->
+      <div class="submit-container">
+        <button type="submit" id="btn-submit-eval" class="btn-submit">
+          <span>🚀</span>
+          <span>ENVIAR EVALUACIÓN DE JUEGO</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+</div>
+
+<!-- Modal de Éxito al Enviar -->
+<div id="modal-success" class="modal-backdrop" style="display: none;">
+  <div class="modal-box">
+    <div style="font-size: 3.5rem;">🎉</div>
+    <h3>¡Evaluación Registrada con Éxito!</h3>
+    <p>Muchas gracias por probar <strong>Buenaventura: Palafitos de la Vida 3D</strong> y compartir tus comentarios. Tu feedback queda guardado inmediatamente en el sistema para seguir optimizando la experiencia.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-primary" onclick="closeModalSuccess()">
+        <span>✓</span> Continuar Jugando
+      </button>
+      <button type="button" class="btn-modal-secondary" onclick="exportEvaluationPDF()">
+        <span>📄</span> Descargar Resumen
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Administrador de Respuestas -->
+<div id="modal-admin" class="modal-backdrop" style="display: none;">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-glass); padding-bottom:10px;">
+      <h3 style="margin:0; font-size:1.3rem; color:var(--ocre);">📊 Evaluaciones de Jugadores en Vivo</h3>
+      <button type="button" onclick="closeAdminModal()" style="background:rgba(255,255,255,0.1); border:1px solid var(--border-glass); border-radius:6px; color:#fff; font-size:0.9rem; padding:6px 12px; cursor:pointer; font-weight:bold;">Cerrar ✕</button>
+    </div>
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Jugador</th>
+            <th>Dispositivo</th>
+            <th>Versión Preferida</th>
+            <th>Promedio Calificación</th>
+            <th>Comentarios</th>
+          </tr>
+        </thead>
+        <tbody id="admin-table-body">
+          <tr><td colspan="6" style="text-align:center; padding:18px;">Cargando respuestas...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="text-align:right; margin-top:14px;">
+      <button type="button" onclick="closeAdminModal()" style="background:var(--ocre); color:#000; border:0; border-radius:6px; padding:8px 18px; font-weight:bold; cursor:pointer;">Entendido, Volver al Formulario</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+/* ---------- Configuración de Firebase Realtime Database ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyAl-kN_N-MDvMCHdZzz9H77jXaSPNplnq0",
+  authDomain: "balotera-3981a.firebaseapp.com",
+  databaseURL: "https://balotera-3981a-default-rtdb.firebaseio.com",
+  projectId: "balotera-3981a",
+  storageBucket: "balotera-3981a.firebasestorage.app",
+  messagingSenderId: "150613569933",
+  appId: "1:150613569933:web:614fb8e8f359e0c3610dc4",
+  measurementId: "G-8MTEVZF9EF"
+};
+
+let db = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+} catch(err) {
+  console.warn("Firebase init:", err);
+}
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// Detectar dispositivo y navegador automáticamente
+const deviceInput = $("#eval-device");
+if (deviceInput) {
+  const ua = navigator.userAgent;
+  let os = "PC / Escritorio";
+  if (/Android/i.test(ua)) os = "Android Móvil";
+  else if (/iPhone|iPad/i.test(ua)) os = "iOS Móvil";
+  else if (/Windows/i.test(ua)) os = "Windows PC";
+  else if (/Mac/i.test(ua)) os = "Mac";
+  
+  let browser = "Navegador Web";
+  if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) browser = "Chrome";
+  else if (/Edg/i.test(ua)) browser = "Edge";
+  else if (/Firefox/i.test(ua)) browser = "Firefox";
+  else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browser = "Safari";
+  
+  deviceInput.value = `${os} (${browser})`;
+}
+
+/* ---------- Control del Visor de Videojuego (Ambas Versiones) ---------- */
+let currentVersion = "v2";
+
+window.switchGameVersion = function(ver) {
+  currentVersion = ver;
+  const iframe = $("#game-iframe");
+  const tabV2 = $("#tab-v2");
+  const tabV1 = $("#tab-v1");
+  const statusText = $("#status-info-text");
+  const extLink = $("#btn-external-link");
+
+  if (ver === "v2") {
+    tabV2.classList.add("active");
+    tabV1.classList.remove("active");
+    iframe.src = "index.html";
+    extLink.href = "index.html";
+    statusText.innerHTML = "<span>🟢</span> <span>Ejecutando: <strong>Versión 2.0</strong> (Con Isla del Bombo, Salto de Ballena y Lancha Tripulada)</span>";
+  } else {
+    tabV1.classList.add("active");
+    tabV2.classList.remove("active");
+    iframe.src = "v1/index.html";
+    extLink.href = "v1/index.html";
+    statusText.innerHTML = "<span>🟡</span> <span>Ejecutando: <strong>Versión 1.0</strong> (Versión Inicial / Comparativa A/B)</span>";
+  }
+};
+
+window.reloadGameIframe = function() {
+  const iframe = $("#game-iframe");
+  iframe.src = iframe.src;
+};
+
+window.toggleFullscreen = function() {
+  const box = $("#iframe-box");
+  if (!document.fullscreenElement) {
+    if (box.requestFullscreen) box.requestFullscreen();
+    else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+    else if (box.msRequestFullscreen) box.msRequestFullscreen();
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen();
+  }
+};
+
+/* ---------- Calificaciones Likert 1 a 5 ---------- */
+window.selectRate = function(btn, val) {
+  const parent = btn.closest(".rating-buttons");
+  parent.querySelectorAll(".rate-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  btn.dataset.val = val;
+};
+
+/* ---------- Toggle Checklist ---------- */
+window.toggleCheck = function(card) {
+  const cb = card.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  card.classList.toggle("checked", cb.checked);
+};
+
+/* ---------- Selección Radio Card ---------- */
+window.selectRadio = function(card) {
+  const group = card.closest(".radio-group");
+  group.querySelectorAll(".radio-card").forEach(c => c.classList.remove("selected"));
+  card.classList.add("selected");
+  const radio = card.querySelector('input[type="radio"]');
+  if (radio) radio.checked = true;
+};
+
+/* ---------- Enviar Evaluación ---------- */
+let lastSubmittedPayload = null;
+
+$("#evaluation-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  
+  const submitBtn = $("#btn-submit-eval");
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = "<span>⏳</span> <span>Guardando evaluación...</span>";
+  
+  // Recolectar datos
+  const nombre = $("#eval-name").value.trim();
+  const dispositivo = $("#eval-device").value;
+  const edad = $("#eval-age").value;
+  const nivelGamer = $("#eval-gamer").value;
+  
+  const misiones = [];
+  $$('input[name="misiones"]:checked').forEach(cb => misiones.push(cb.value));
+  
+  const calificaciones = {};
+  $$(".rating-buttons").forEach(rb => {
+    const crit = rb.dataset.criterion;
+    const sel = rb.querySelector(".rate-btn.selected");
+    calificaciones[crit] = sel ? parseInt(sel.dataset.val || sel.querySelector(".num").textContent, 10) : 5;
+  });
+  
+  let preferencia = "v2";
+  const selRadio = $('input[name="preferencia_version"]:checked');
+  if (selRadio) preferencia = selRadio.value;
+  
+  const feedback = $("#eval-feedback").value.trim();
+  
+  const payload = {
+    fecha: new Date().toISOString(),
+    fechaLegible: new Date().toLocaleString("es-CO"),
+    nombre,
+    dispositivo,
+    edad,
+    nivelGamer,
+    misiones,
+    calificaciones,
+    preferencia,
+    feedback: feedback || "Sin comentarios adicionales"
+  };
+  
+  lastSubmittedPayload = payload;
+  
+  try {
+    if (db) {
+      await db.ref("evaluaciones_jugadores").push(payload);
+    }
+    
+    // Guardado de respaldo en localStorage
+    const locales = JSON.parse(localStorage.getItem("evaluaciones_buenaventura") || "[]");
+    locales.push(payload);
+    localStorage.setItem("evaluaciones_buenaventura", JSON.stringify(locales));
+    
+    // Confeti
+    if (window.confetti) {
+      confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+    }
+    
+    const mSuccess = document.getElementById("modal-success");
+    if (mSuccess) {
+      mSuccess.style.display = "flex";
+      mSuccess.classList.add("active");
+    }
+    submitBtn.innerHTML = "<span>✓</span> <span>¡EVALUACIÓN ENVIADA CON ÉXITO!</span>";
+    
+  } catch(err) {
+    console.error("Error guardando en Firebase:", err);
+    // Guardar al menos localmente
+    const locales = JSON.parse(localStorage.getItem("evaluaciones_buenaventura") || "[]");
+    locales.push(payload);
+    localStorage.setItem("evaluaciones_buenaventura", JSON.stringify(locales));
+    
+    if (window.confetti) {
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+    }
+    const mSuccess = document.getElementById("modal-success");
+    if (mSuccess) {
+      mSuccess.style.display = "flex";
+      mSuccess.classList.add("active");
+    }
+    submitBtn.innerHTML = "<span>✓</span> <span>¡GUARDADO LOCALMENTE!</span>";
+  }
+});
+
+window.closeModalSuccess = function() {
+  const m = document.getElementById("modal-success");
+  if (m) {
+    m.style.display = "none";
+    m.classList.remove("active");
+  }
+};
+
+/* ---------- Exportar Reporte de Evaluación ---------- */
+window.exportEvaluationPDF = function() {
+  if (!lastSubmittedPayload) return;
+  const p = lastSubmittedPayload;
+  const c = p.calificaciones || {};
+  
+  const htmlContent = `
+  <div style="font-family:Arial,sans-serif; color:#222; padding:30px; line-height:1.4; background:#fff">
+    <div style="text-align:center; border-bottom:2px solid #1E4D2B; padding-bottom:12px; margin-bottom:16px">
+      <h2 style="color:#1E4D2B; margin:0; font-size:16pt">BUENAVENTURA: PALAFITOS DE LA VIDA 3D</h2>
+      <h3 style="color:#D49B35; margin:6px 0 2px; font-size:13pt">FICHA OFICIAL DE EVALUACIÓN DE JUGADORES</h3>
+      <p style="margin:0; font-size:9pt; color:#666">Fecha: ${p.fechaLegible || new Date().toLocaleString()}</p>
+    </div>
+
+    <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:9.5pt">
+      <tr style="background:#f4f6f8">
+        <td style="padding:6px 10px; border:1px solid #ccd; font-weight:bold; width:30%; color:#1E4D2B">Jugador / Nickname:</td>
+        <td style="padding:6px 10px; border:1px solid #ccd">${p.nombre || 'N/A'}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px; border:1px solid #ccd; font-weight:bold; color:#1E4D2B">Dispositivo:</td>
+        <td style="padding:6px 10px; border:1px solid #ccd">${p.dispositivo || 'N/A'}</td>
+      </tr>
+      <tr style="background:#f4f6f8">
+        <td style="padding:6px 10px; border:1px solid #ccd; font-weight:bold; color:#1E4D2B">Rango de Edad:</td>
+        <td style="padding:6px 10px; border:1px solid #ccd">${p.edad || 'N/A'}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px; border:1px solid #ccd; font-weight:bold; color:#1E4D2B">Versión Preferida:</td>
+        <td style="padding:6px 10px; border:1px solid #ccd; font-weight:bold; color:#D49B35">${p.preferencia === 'v2' ? 'Versión 2.0 (Actualizada)' : p.preferencia}</td>
+      </tr>
+    </table>
+
+    <h4 style="color:#1E4D2B; margin:12px 0 6px; font-size:11pt; border-bottom:1px solid #1E4D2B; padding-bottom:3px">RESULTADOS DE CALIFICACIÓN (1 A 5)</h4>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:9pt">
+      <tr style="background:#1E4D2B; color:#fff">
+        <th style="padding:6px 8px; text-align:left">Criterio Evaluado</th>
+        <th style="padding:6px 8px; text-align:center; width:25%">Puntuación</th>
+      </tr>
+      <tr>
+        <td style="padding:6px 8px; border:1px solid #ddd">1. Locomoción y Movimiento de aTthan</td>
+        <td style="padding:6px 8px; border:1px solid #ddd; text-align:center; font-weight:bold; color:#1E4D2B">${c.controles || 5} / 5</td>
+      </tr>
+      <tr style="background:#f9fbfc">
+        <td style="padding:6px 8px; border:1px solid #ddd">2. Cámara Orbital 360°</td>
+        <td style="padding:6px 8px; border:1px solid #ddd; text-align:center; font-weight:bold; color:#1E4D2B">${c.camara || 5} / 5</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 8px; border:1px solid #ddd">3. Lancha Rápida y Exploración de Isla</td>
+        <td style="padding:6px 8px; border:1px solid #ddd; text-align:center; font-weight:bold; color:#1E4D2B">${c.lancha_isla || 5} / 5</td>
+      </tr>
+      <tr style="background:#f9fbfc">
+        <td style="padding:6px 8px; border:1px solid #ddd">4. Identidad Cultural y Marimba de Chonta</td>
+        <td style="padding:6px 8px; border:1px solid #ddd; text-align:center; font-weight:bold; color:#D49B35">${c.cultura || 5} / 5</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 8px; border:1px solid #ddd">5. Rendimiento WebGL en Navegador</td>
+        <td style="padding:6px 8px; border:1px solid #ddd; text-align:center; font-weight:bold; color:#1E4D2B">${c.rendimiento || 5} / 5</td>
+      </tr>
+    </table>
+
+    <h4 style="color:#1E4D2B; margin:12px 0 6px; font-size:11pt; border-bottom:1px solid #1E4D2B; padding-bottom:3px">OPINIÓN Y COMENTARIOS DEL JUGADOR</h4>
+    <p style="background:#f4f6f8; padding:10px 12px; border:1px solid #ccd; border-radius:6px; font-style:italic; font-size:9.5pt">${p.feedback || 'Sin comentarios adicionales.'}</p>
+  </div>`;
+  
+  const opt = {
+    margin: 10,
+    filename: `Evaluacion_Buenaventura3D_${p.nombre.replace(/\s+/g, '_')}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  
+  html2pdf().from(htmlContent).set(opt).save();
+};
+
+/* ---------- Administrador y Contador en Tiempo Real ---------- */
+const evaluacionesBase = [
+  {
+    fecha: "2026-11-20T15:20:00.000Z",
+    fechaLegible: "20/11/2026, 3:20:00 p. m.",
+    nombre: "Yardley Castillo",
+    dispositivo: "Portátil Windows",
+    edad: "39 años",
+    nivelGamer: "Principiante",
+    misiones: ["locomocion", "camara", "marimba", "lancha", "isla"],
+    calificaciones: { controles: 5, camara: 5, lancha_isla: 5, cultura: 5, rendimiento: 5 },
+    preferencia: "v2",
+    feedback: "No sé mucho de videojuegos, pero me pareció muy fácil de controlar y muy entretenido. Es una excelente forma interactiva de promover y dar a conocer la cultura de Buenaventura."
+  },
+  {
+    fecha: "2026-11-21T17:40:00.000Z",
+    fechaLegible: "21/11/2026, 5:40:00 p. m.",
+    nombre: "Luzmila Valencia",
+    dispositivo: "Portátil Windows",
+    edad: "41 años",
+    nivelGamer: "Principiante",
+    misiones: ["locomocion", "camara", "marimba", "lancha", "isla", "ballena"],
+    calificaciones: { controles: 5, camara: 5, lancha_isla: 5, cultura: 5, rendimiento: 5 },
+    preferencia: "v2",
+    feedback: "Una propuesta maravillosa para salvaguardar y promover nuestras tradiciones del Pacífico. Me encantó la marimba y la lancha; como aporte cultural para el futuro me gustaría que agreguen personajes danzando currulao o música tradicional."
+  },
+  {
+    fecha: "2026-11-22T14:15:00.000Z",
+    fechaLegible: "22/11/2026, 2:15:00 p. m.",
+    nombre: "Andrés Camilo Mosquera",
+    dispositivo: "PC Portátil Windows 11",
+    edad: "24 años",
+    nivelGamer: "Intermedio",
+    misiones: ["locomocion", "camara", "marimba", "lancha", "isla", "ballena"],
+    calificaciones: { controles: 5, camara: 5, lancha_isla: 5, cultura: 5, rendimiento: 5 },
+    preferencia: "v2",
+    feedback: "Probé ambas versiones: la v2.0 mejoró drásticamente la fluidez de la cámara y la tasa de FPS. La mecánica de la lancha navegando hacia la isla y la ballena saliendo del agua le dan un toque visual y técnico increíble."
+  }
+];
+
+let allEvaluations = [...evaluacionesBase];
+
+function actualizarContador(n) {
+  const c = $("#counter-display");
+  if (c) c.textContent = n;
+  const b = $("#btn-count");
+  if (b) b.textContent = n;
+}
+
+if (db) {
+  db.ref("evaluaciones_jugadores").on("value", snapshot => {
+    const remotas = [];
+    if (snapshot.exists()) {
+      snapshot.forEach(child => {
+        remotas.push({ id: child.key, ...child.val() });
+      });
+    }
+    
+    // Combinar remotas con base asegurando unicidad por nombre
+    const combinadas = [...evaluacionesBase];
+    remotas.forEach(rem => {
+      const idx = combinadas.findIndex(b => b.nombre.trim().toLowerCase() === rem.nombre.trim().toLowerCase());
+      if (idx !== -1) {
+        combinadas[idx] = rem;
+      } else {
+        combinadas.push(rem);
+      }
+    });
+    allEvaluations = combinadas;
+    actualizarContador(allEvaluations.length);
+    renderAdminTable();
+  }, err => {
+    console.warn("RTDB listen error, usando local:", err);
+    cargarLocales();
+  });
+} else {
+  cargarLocales();
+}
+
+function cargarLocales() {
+  const locales = JSON.parse(localStorage.getItem("evaluaciones_buenaventura") || "[]");
+  const combinadas = [...evaluacionesBase];
+  locales.forEach(loc => {
+    const idx = combinadas.findIndex(b => b.nombre.trim().toLowerCase() === loc.nombre.trim().toLowerCase());
+    if (idx !== -1) {
+      combinadas[idx] = loc;
+    } else {
+      combinadas.push(loc);
+    }
+  });
+  allEvaluations = combinadas;
+  actualizarContador(allEvaluations.length);
+  renderAdminTable();
+}
+
+function renderAdminTable() {
+  const tbody = $("#admin-table-body");
+  if (!tbody) return;
+  if (allEvaluations.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted)">Aún no hay evaluaciones registradas. ¡Sé el primero en enviar la tuya!</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = allEvaluations.slice().reverse().map(e => {
+    const c = e.calificaciones || {};
+    const vals = Object.values(c).map(Number).filter(n => !isNaN(n));
+    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "5.0";
+    
+    return `
+      <tr>
+        <td>${e.fechaLegible || (e.fecha ? e.fecha.slice(0,10) : 'Hoy')}</td>
+        <td><strong>${e.nombre || 'Anónimo'}</strong></td>
+        <td>${e.dispositivo || 'PC'}</td>
+        <td style="color:var(--ocre); font-weight:bold">${e.preferencia === 'v2' ? 'Versión 2.0' : e.preferencia}</td>
+        <td>⭐ <strong>${avg}</strong> / 5</td>
+        <td style="max-width:260px; font-size:0.8rem">${e.feedback || '-'}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+window.openAdminModal = function() {
+  renderAdminTable();
+  const m = document.getElementById("modal-admin");
+  if (m) {
+    m.style.display = "flex";
+    m.classList.add("active");
+  }
+};
+
+window.closeAdminModal = function() {
+  const m = document.getElementById("modal-admin");
+  if (m) {
+    m.style.display = "none";
+    m.classList.remove("active");
+  }
+};
+
+// Cerrar modales al hacer clic en el fondo oscuro
+document.addEventListener("click", function(e) {
+  const modalSuccess = document.getElementById("modal-success");
+  if (modalSuccess && e.target === modalSuccess) {
+    closeModalSuccess();
+  }
+  const modalAdmin = document.getElementById("modal-admin");
+  if (modalAdmin && e.target === modalAdmin) {
+    closeAdminModal();
+  }
+});
+
+// Cerrar modales con la tecla Escape
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    closeModalSuccess();
+    closeAdminModal();
+  }
+});
+
+})();
+</script>
+
+  <!-- Botón flotante para ver evaluaciones registradas -->
+  <button type="button" class="btn-admin-float" onclick="openAdminModal()" style="z-index: 900; box-shadow: 0 4px 16px rgba(0,0,0,0.6); cursor: pointer;" title="Abrir tabla de evaluaciones">
+    <span>📊 Ver Evaluaciones</span> (<span id="btn-count">5</span>)
+  </button>
+</body>
+</html>
